@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SurfaceWatch — External Exposure &amp; Attack Surface Monitoring</title>
+<meta name="description" content="SurfaceWatch watches your external attack surface continuously: subdomain recon, takeover validation, lookalike domain hunting, leaked secrets and TLS auditing.">
+<link rel="canonical" href="https://st1aan.github.io/SurfaceWatch-Website/">
+<meta property="og:title" content="SurfaceWatch — Watching for the gaps">
+<meta property="og:description" content="Your attack surface looks calm. That's exactly when you should worry. Continuous external recon, validated findings, alerts where you live.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SurfaceWatch">
+<meta property="og:url" content="https://st1aan.github.io/SurfaceWatch-Website/">
+<meta property="og:image" content="https://st1aan.github.io/SurfaceWatch-Website/assets/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SurfaceWatch — Watching for the gaps">
+<meta name="twitter:description" content="Continuous external exposure monitoring: subdomain recon, takeover validation, lookalike hunting, leaked secrets and TLS auditing.">
+<meta name="twitter:image" content="https://st1aan.github.io/SurfaceWatch-Website/assets/logo.png">
+<meta name="theme-color" content="#0D0D0D">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SurfaceWatch",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Web",
+  "description": "External exposure monitoring platform: continuous subdomain recon, takeover validation, lookalike domain hunting, leaked-secret detection, DNS and email hygiene audits, and TLS certificate monitoring.",
+  "url": "https://st1aan.github.io/SurfaceWatch-Website/",
+  "image": "https://st1aan.github.io/SurfaceWatch-Website/assets/logo.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free hosted instance during the proof-of-concept early access program" }
+}
+</script>
+<style>
+:root {
+  --ink-950: #0D0D0D;
+  --ink-900: #141414;
+  --ink-800: #1C1C1C;
+  --ink-700: #242424;
+  --blood: #FC370C;
+  --blood-deep: #E0300A;
+  --blood-dark: #7a1c08;
+  --text: #EDEAE8;
+  --text-dim: #9C9691;
+  --text-faint: #6B6560;
+  --amber: #fbbf24;
+  --emerald: #34d399;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink-950);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--blood); color: #fff; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; font-weight: 700; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; }
+
+/* ---------- Nav ---------- */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.9rem clamp(1.25rem, 4vw, 3rem);
+  transition: background .4s ease, border-color .4s ease, backdrop-filter .4s ease;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(13, 13, 13, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(252, 55, 12, 0.14);
+}
+.nav-brand { display: flex; align-items: center; gap: 0.65rem; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.06em; }
+.nav-brand img { height: 38px; width: 38px; object-fit: contain; filter: drop-shadow(0 0 8px rgba(252,55,12,0.45)); }
+.brand-watch { color: var(--blood); }
+.nav-links { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.2rem); font-size: 0.9rem; }
+.nav-links a:not(.btn) { color: var(--text-dim); transition: color .2s; font-weight: 500; }
+.nav-links a:not(.btn):hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.95rem;
+  padding: 0.7rem 1.5rem; border-radius: 10px; cursor: pointer;
+  border: 1px solid transparent; transition: all .25s ease; white-space: nowrap;
+}
+.btn-blood {
+  background: linear-gradient(180deg, var(--blood), var(--blood-deep));
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(252,55,12,0.35), 0 8px 30px -8px rgba(252,55,12,0.55);
+}
+.btn-blood:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(252,55,12,0.5), 0 14px 40px -8px rgba(252,55,12,0.7); }
+.btn-ghost { border-color: var(--ink-700); color: var(--text-dim); background: rgba(28,28,28,0.5); }
+.btn-ghost:hover { border-color: rgba(252,55,12,0.5); color: var(--text); }
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--blood); outline-offset: 3px; }
+.nav-links .btn { padding: 0.5rem 1.1rem; font-size: 0.85rem; }
+@media (max-width: 640px) { .nav-links a:not(.btn) { display: none; } }
+
+/* ---------- Hero ---------- */
+#hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; }
+#lake { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-content {
+  position: relative; z-index: 5; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 1.5rem;
+}
+.hero-kicker {
+  font-family: var(--font-display); font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.35em; text-transform: uppercase; color: var(--blood);
+  opacity: 0; animation: rise 1.2s ease 0.4s forwards;
+}
+.hero-content h1 {
+  font-size: clamp(2.8rem, 9vw, 6.5rem);
+  letter-spacing: 0.02em; margin: 1rem 0 1.4rem;
+  background: linear-gradient(180deg, #fff 20%, #b8b2ad 70%, #6B6560);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 80px rgba(252,55,12,0.25);
+  opacity: 0; animation: rise 1.2s ease 0.65s forwards;
+}
+.hero-content h1 .h1-watch {
+  background: linear-gradient(180deg, #ff8a60 12%, var(--blood) 55%, var(--blood-deep));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  max-width: 34rem; color: var(--text-dim); font-size: clamp(1rem, 2vw, 1.2rem);
+  opacity: 0; animation: rise 1.2s ease 0.9s forwards;
+}
+.hero-sub strong { color: var(--text); font-weight: 600; }
+.hero-cta { display: flex; gap: 1rem; margin-top: 2.4rem; flex-wrap: wrap; justify-content: center; opacity: 0; animation: rise 1.2s ease 1.15s forwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.scroll-cue {
+  position: absolute; bottom: 2rem; left: 50%; translate: -50%; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--text-faint); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase;
+  opacity: 0; animation: rise 1.2s ease 1.8s forwards;
+}
+.scroll-cue span:first-child { margin-right: -0.28em; }
+.scroll-cue .line { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--blood), transparent); animation: drip 2.2s ease-in-out infinite; }
+@keyframes drip { 0%,100% { transform: scaleY(0.4); transform-origin: top; opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+.hero-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 22vh; z-index: 4; background: linear-gradient(to bottom, transparent, var(--ink-950)); pointer-events: none; }
+
+/* ---------- Sections shared ---------- */
+section { position: relative; }
+.wrap { max-width: 72rem; margin: 0 auto; padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 5vw, 3rem); }
+.kicker {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-display); font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--blood); margin-bottom: 1.2rem;
+}
+.kicker::before { content: ''; width: 28px; height: 1px; background: var(--blood); }
+.section-title { font-size: clamp(1.9rem, 4.5vw, 3.2rem); max-width: 46rem; }
+.section-sub { color: var(--text-dim); max-width: 40rem; margin-top: 1.2rem; font-size: 1.05rem; }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal[data-d="1"] { transition-delay: .1s; } .reveal[data-d="2"] { transition-delay: .2s; }
+.reveal[data-d="3"] { transition-delay: .3s; } .reveal[data-d="4"] { transition-delay: .4s; }
+.reveal[data-d="5"] { transition-delay: .5s; } .reveal[data-d="6"] { transition-delay: .6s; }
+
+/* ---------- Searchlight section ---------- */
+#hunt { background: linear-gradient(to bottom, var(--ink-950), #0a0a0a); overflow: clip; }
+.searchlight { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.beam {
+  position: absolute; top: -12vh; left: 50%; width: 44vmax; height: 150vh;
+  margin-left: -22vmax; transform-origin: 50% 0%;
+  background: linear-gradient(to bottom, rgba(252,55,12,0.20), rgba(252,55,12,0.05) 55%, transparent 82%);
+  clip-path: polygon(47.5% 0%, 52.5% 0%, 100% 100%, 0% 100%);
+  opacity: 0; transition: opacity 1.2s ease;
+  will-change: transform;
+}
+.beam-core {
+  position: absolute; top: -12vh; left: 50%; width: 44vmax; height: 150vh;
+  margin-left: -22vmax; transform-origin: 50% 0%;
+  background: linear-gradient(to bottom, rgba(255,196,170,0.16), rgba(252,55,12,0.03) 45%, transparent 70%);
+  clip-path: polygon(49% 0%, 51% 0%, 72% 100%, 28% 100%);
+  opacity: 0; transition: opacity 1.2s ease;
+  will-change: transform;
+}
+#hunt.lit .beam, #hunt.lit .beam-core { opacity: 1; }
+.beam-origin {
+  position: absolute; top: -14vh; left: 50%; transform: translateX(-50%);
+  width: 34vmax; height: 24vh; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(252,55,12,0.35), transparent 65%);
+  filter: blur(10px); opacity: 0; transition: opacity 1.2s ease;
+}
+#hunt.lit .beam-origin { opacity: 1; }
+.hunt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; margin-top: 3.5rem; }
+.threat {
+  background: linear-gradient(180deg, rgba(28,28,28,0.75), rgba(20,20,20,0.75));
+  border: 1px solid var(--ink-700); border-radius: 14px; padding: 1.5rem 1.4rem;
+  backdrop-filter: blur(4px);
+}
+.threat .t-label { font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.55rem; }
+.threat .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blood); box-shadow: 0 0 10px var(--blood); animation: pulse 2.4s ease-in-out infinite; }
+.threat:nth-child(2) .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation-delay: .5s; }
+.threat:nth-child(3) .dot { background: var(--blood); animation-delay: 1s; }
+.threat:nth-child(4) .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation-delay: 1.4s; }
+@keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+.threat p { font-size: 0.92rem; color: var(--text-dim); }
+.threat p code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.82rem; color: var(--blood); background: rgba(252,55,12,0.08); padding: 0.1em 0.4em; border-radius: 5px; }
+
+/* ---------- Features ---------- */
+#product { background: #0a0a0a; }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; margin-top: 3.5rem; }
+.feat {
+  position: relative;
+  background: linear-gradient(180deg, var(--ink-800), var(--ink-900));
+  border: 1px solid var(--ink-700); border-radius: 16px; padding: 1.8rem 1.6rem;
+  overflow: hidden; transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.feat::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(252,55,12,0.10), transparent 60%);
+  opacity: 0; transition: opacity .35s ease; pointer-events: none;
+}
+.feat:hover { transform: translateY(-5px); border-color: rgba(252,55,12,0.4); box-shadow: 0 24px 50px -22px rgba(252,55,12,0.35); }
+.feat:hover::before { opacity: 1; }
+.feat-icon {
+  width: 46px; height: 46px; border-radius: 12px; margin-bottom: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(252,55,12,0.10); border: 1px solid rgba(252,55,12,0.25);
+  color: var(--blood);
+}
+.feat-icon svg { width: 24px; height: 24px; }
+.feat h3 { font-size: 1.18rem; margin-bottom: 0.6rem; font-weight: 600; }
+.feat p { font-size: 0.92rem; color: var(--text-dim); }
+.feat .tag { display: inline-block; margin-top: 1rem; font-family: ui-monospace, Menlo, monospace; font-size: 0.72rem; color: var(--text-faint); background: var(--ink-950); border: 1px solid var(--ink-700); padding: 0.25em 0.7em; border-radius: 999px; }
+
+/* ---------- Benefits ---------- */
+#benefits { background: linear-gradient(to bottom, #0a0a0a, var(--ink-950)); }
+.stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 3.2rem 0 4.5rem; }
+.stat { text-align: center; padding: 1.6rem 1rem; border: 1px solid var(--ink-700); border-radius: 14px; background: rgba(20,20,20,0.6); }
+.stat .num { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; color: var(--blood); text-shadow: 0 0 30px rgba(252,55,12,0.4); }
+.stat .lbl { font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); margin-top: 0.3rem; }
+.benefit-rows { display: flex; flex-direction: column; gap: 1rem; }
+.benefit {
+  display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: start;
+  padding: 1.7rem 1.6rem; border-radius: 16px;
+  border: 1px solid var(--ink-700); background: linear-gradient(90deg, rgba(28,28,28,0.8), rgba(13,13,13,0.4));
+  transition: border-color .3s ease;
+}
+.benefit:hover { border-color: rgba(252,55,12,0.35); }
+.benefit-num { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--blood); border: 1px solid rgba(252,55,12,0.4); border-radius: 10px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: rgba(252,55,12,0.06); }
+.benefit h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.35rem; }
+.benefit p { color: var(--text-dim); font-size: 0.95rem; max-width: 46rem; }
+.benefit p em { color: var(--emerald); font-style: normal; font-weight: 500; }
+
+/* ---------- Pricing ---------- */
+#pricing { background: var(--ink-950); }
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; margin-top: 3.5rem; align-items: stretch; }
+.plan {
+  position: relative; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--ink-800), var(--ink-900));
+  border: 1px solid var(--ink-700); border-radius: 18px; padding: 2rem 1.8rem;
+  transition: transform .35s ease, border-color .35s ease;
+}
+.plan:hover { transform: translateY(-5px); }
+.plan.hot {
+  border-color: rgba(252,55,12,0.55);
+  background: linear-gradient(180deg, #221310, var(--ink-900));
+  box-shadow: 0 0 0 1px rgba(252,55,12,0.2), 0 30px 70px -30px rgba(252,55,12,0.45);
+}
+.plan .chip {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--blood), var(--blood-deep)); color: #fff;
+  font-family: var(--font-display); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 0.35em 1em; border-radius: 999px; box-shadow: 0 6px 20px -6px rgba(252,55,12,0.8);
+}
+.plan h3 { font-size: 1.25rem; letter-spacing: 0.04em; }
+.plan .plan-for { color: var(--text-faint); font-size: 0.85rem; margin-top: 0.25rem; }
+.plan .price { font-family: var(--font-display); margin: 1.4rem 0 0.2rem; font-size: 2.6rem; font-weight: 700; }
+.plan .price span { font-size: 0.95rem; font-weight: 500; color: var(--text-faint); }
+.plan .billing { font-size: 0.78rem; color: var(--text-faint); margin-bottom: 1.4rem; }
+.plan ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.9rem; color: var(--text-dim); }
+.plan ul li { display: flex; gap: 0.6rem; align-items: baseline; }
+.plan ul li::before { content: '▸'; color: var(--blood); flex-shrink: 0; }
+.plan .btn { margin-top: auto; justify-content: center; }
+.ea-form {
+  margin-top: 1.4rem; padding: 2rem 1.8rem; border-radius: 18px;
+  border: 1px solid var(--ink-700); background: linear-gradient(180deg, var(--ink-800), var(--ink-900));
+}
+.ea-form h3 { font-size: 1.25rem; }
+.ea-form .form-sub { color: var(--text-dim); font-size: 0.92rem; margin-top: 0.35rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.2rem; margin: 1.6rem 0 1.8rem; }
+.form-grid label {
+  display: flex; flex-direction: column; gap: 0.45rem;
+  font-family: var(--font-display); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint);
+}
+.form-grid .span2 { grid-column: 1 / -1; }
+.form-grid input, .form-grid select {
+  font: 500 0.95rem var(--font-body); color: var(--text);
+  background: rgba(13,13,13,0.6); border: 1px solid var(--ink-700); border-radius: 10px;
+  padding: 0.7rem 0.9rem; width: 100%;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.form-grid select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%236B6560' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 0.9rem center;
+}
+.form-grid input::placeholder { color: var(--text-faint); }
+.form-grid input:focus, .form-grid select:focus {
+  outline: none; border-color: var(--blood); box-shadow: 0 0 0 3px rgba(252,55,12,0.15);
+}
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } .form-grid .span2 { grid-column: auto; } }
+
+/* ---------- Final CTA ---------- */
+#cta { background: radial-gradient(ellipse 80% 60% at 50% 110%, rgba(224,48,10,0.22), transparent), var(--ink-950); border-top: 1px solid var(--ink-800); }
+#cta .wrap { text-align: center; display: flex; flex-direction: column; align-items: center; }
+#cta h2 { font-size: clamp(2rem, 5vw, 3.4rem); max-width: 42rem; }
+#cta p { color: var(--text-dim); max-width: 34rem; margin: 1.3rem 0 2.4rem; }
+.fin-divider { width: 260px; height: auto; margin-bottom: 2rem; filter: drop-shadow(0 0 24px rgba(252, 55, 12, 0.28)); }
+
+footer { border-top: 1px solid var(--ink-800); padding: 2.2rem clamp(1.25rem, 5vw, 3rem); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; color: var(--text-faint); font-size: 0.85rem; background: #0a0a0a; }
+footer .nav-brand { font-size: 0.95rem; }
+footer .nav-brand img { height: 30px; width: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+  .hero-kicker, .hero-content h1, .hero-sub, .hero-cta, .scroll-cue { opacity: 1; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="nav-brand" href="#hero">
+    <img src="assets/logo.png" alt="SurfaceWatch logo">
+    <span>SURFACE<span class="brand-watch">WATCH</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#product">Product</a>
+    <a href="#benefits">Why</a>
+    <a href="#pricing">Early access</a>
+    <a href="#pricing" class="btn btn-blood">Request access</a>
+  </div>
+</nav>
+
+<!-- ============ HERO: the glassy lake ============ -->
+<header id="hero">
+  <canvas id="lake" aria-hidden="true"></canvas>
+  <div class="hero-content">
+    <div class="hero-kicker">External Exposure Monitoring</div>
+    <h1>SURFACE<span class="h1-watch">WATCH</span></h1>
+    <p class="hero-sub">Your attack surface looks calm. Quiet. Glassy.<br>
+    <strong>That's exactly when you should worry.</strong></p>
+    <div class="hero-cta">
+      <a href="#hunt" class="btn btn-blood">See what's circling</a>
+      <a href="#pricing" class="btn btn-ghost">Early access</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Look closer</span><span class="line"></span></div>
+  <div class="hero-fade"></div>
+</header>
+
+<!-- ============ SEARCHLIGHT: what lurks beneath ============ -->
+<section id="hunt">
+  <div class="searchlight" aria-hidden="true">
+    <div class="beam" id="beam"></div>
+    <div class="beam-core" id="beamCore"></div>
+    <div class="beam-origin"></div>
+  </div>
+  <div class="wrap">
+    <div class="kicker reveal">Sweep the surface</div>
+    <h2 class="section-title reveal" data-d="1">Something is always probing to find a gap in the perimeter.</h2>
+    <p class="section-sub reveal" data-d="2">Forgotten subdomains. Expiring domains. Look­alikes registered last week with a mail server already attached. Credentials sitting in a public repo. You won't see any of it from the shore. SurfaceWatch runs the searchlight for you, on schedule, every day.</p>
+    <div class="hunt-grid">
+      <div class="threat reveal" data-d="1">
+        <div class="t-label"><span class="dot"></span>Takeover risk</div>
+        <p><code>staging.yourco.com</code> still points at a deprovisioned cloud app. Anyone can claim it, and a live check just confirmed it.</p>
+      </div>
+      <div class="threat reveal" data-d="2">
+        <div class="t-label"><span class="dot"></span>Phishing infra</div>
+        <p><code>yourc0.com</code> was registered 11 days ago. It has an MX record. Someone is preparing to mail your customers.</p>
+      </div>
+      <div class="threat reveal" data-d="3">
+        <div class="t-label"><span class="dot"></span>Leaked secret</div>
+        <p>A public repo mentions your domain, and the cloud key inside it was just verified <em>still active</em>.</p>
+      </div>
+      <div class="threat reveal" data-d="4">
+        <div class="t-label"><span class="dot"></span>Silent expiry</div>
+        <p>A production certificate expires in 19 days, and a legacy host still accepts TLS 1.0. Nobody was watching either.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCT ============ -->
+<section id="product">
+  <div class="wrap">
+    <div class="kicker reveal">The platform</div>
+    <h2 class="section-title reveal" data-d="1">Multiple recon modules. One pane of glass.</h2>
+    <p class="section-sub reveal" data-d="2">Everything an attacker would enumerate about you, enumerated first: continuously, per client, with findings tracked across every re-scan.</p>
+    <div class="feat-grid">
+      <div class="feat reveal" data-d="1">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <h3>Subdomain Recon</h3>
+        <p>Enumerate every subdomain, flag dangling CNAMEs, and validate takeover risk with live checks against the real target. Confirmed exposure, not pattern-match guesses. Dead and orphaned hosts stay tracked so ghosts never get lost.</p>
+        <span class="tag">enumeration · live validation</span>
+      </div>
+      <div class="feat reveal" data-d="2">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+        <h3>Domain &amp; WHOIS Watch</h3>
+        <p>Registration expiry tracked for every client domain. Amber at 60 days out and red when it lapses, long before a competitor, squatter, or attacker picks it up.</p>
+        <span class="tag">whois</span>
+      </div>
+      <div class="feat reveal" data-d="3">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l8-3 8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 11.5l2.5 2.5 4.5-4.5"/></svg></div>
+        <h3>DNS &amp; Email Hygiene</h3>
+        <p>SPF and DMARC audited for every domain through Google and Cloudflare public resolvers, the same view the rest of the internet gets. Severity-graded so criticals surface first.</p>
+        <span class="tag">SPF · DMARC</span>
+      </div>
+      <div class="feat reveal" data-d="4">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5h-19L12 3z"/><path d="M12 10v4M12 17.2v.3"/></svg></div>
+        <h3>Lookalike Hunting</h3>
+        <p>Generates the typos, homoglyphs, and TLD-swaps of your brand, resolves what's live, and enriches hits with WHOIS age, cert org, and HTTP fingerprint. Fresh registrations with MX records get flagged as phishing-in-progress.</p>
+        <span class="tag">typosquats · homoglyphs</span>
+      </div>
+      <div class="feat reveal" data-d="5">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><path d="M12 14.8v2.2"/></svg></div>
+        <h3>GitHub Exposure</h3>
+        <p>Search public code for mentions of your domains, then scan any discovered repo's full git history for leaked secrets. Verified-live secrets are separated from heuristic noise, masked at rest, and tracked active → resolved across scans.</p>
+        <span class="tag">code search · secret scanning</span>
+      </div>
+      <div class="feat reveal" data-d="6">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7.5 10.5l2 2 3.5-3.5"/></svg></div>
+        <h3>TLS &amp; Certificates</h3>
+        <p>Every domain probed on 443: expiry windows, self-signed chains, weak signatures and undersized keys, legacy TLS 1.0/1.1, and insecure ciphers from RC4 to anonymous DH. Graded pass / warning / critical.</p>
+        <span class="tag">TLS 1.0–1.3 · ciphers</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section id="benefits">
+  <div class="wrap">
+    <div class="kicker reveal">Why SurfaceWatch</div>
+    <h2 class="section-title reveal" data-d="1">Built to circle back. Forever.</h2>
+    <div class="stats-strip">
+      <div class="stat reveal" data-d="1"><div class="num">6+</div><div class="lbl">Recon modules</div></div>
+      <div class="stat reveal" data-d="2"><div class="num">24/7</div><div class="lbl">Scheduled re-scans</div></div>
+      <div class="stat reveal" data-d="3"><div class="num">4</div><div class="lbl">Alert integrations</div></div>
+      <div class="stat reveal" data-d="4"><div class="num">∞</div><div class="lbl">Domains &amp; clients</div></div>
+    </div>
+    <div class="benefit-rows">
+      <div class="benefit reveal" data-d="1">
+        <div class="benefit-num">01</div>
+        <div>
+          <h3>Identify the gaps</h3>
+          <p>Quickly identify potential gaps across your perimeter. Each finding is <em>validated against the live target</em>, so you spend your time fixing real exposures before they can be exploited.</p>
+        </div>
+      </div>
+      <div class="benefit reveal" data-d="2">
+        <div class="benefit-num">02</div>
+        <div>
+          <h3>It never stops watching</h3>
+          <p>Set an interval per scan type and the scheduler keeps circling: re-enumerating, re-checking, re-verifying. New findings alert once, when they first surface. Repeat findings stay quiet instead of drowning you.</p>
+        </div>
+      </div>
+      <div class="benefit reveal" data-d="3">
+        <div class="benefit-num">03</div>
+        <div>
+          <h3>Alerts where your team already lives</h3>
+          <p>Slack, Discord, Telegram, or Tines, with per-finding-type rules so the channel gets verified secrets and takeover hits, not every routine subdomain discovery.</p>
+        </div>
+      </div>
+      <div class="benefit reveal" data-d="4">
+        <div class="benefit-num">04</div>
+        <div>
+          <h3>No deployment required</h3>
+          <p>We host the infrastructure for you. You get your own dedicated application, with <em>no maintenance</em>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EARLY ACCESS ============ -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="kicker reveal">Early access</div>
+    <h2 class="section-title reveal" data-d="1">Join the first patrol.</h2>
+    <p class="section-sub reveal" data-d="2">SurfaceWatch is a working proof of concept, and we're not putting a price on it yet. Instead, we're inviting a small group of early partners to run it against their real perimeter and shape what it becomes.</p>
+    <div class="price-grid">
+      <div class="plan hot reveal" data-d="1">
+        <div class="chip">Founding partner</div>
+        <h3>WHAT YOU GET</h3>
+        <div class="plan-for">Free during the PoC</div>
+        <ul>
+          <li>Your own dedicated, hosted instance with no deployment and no maintenance</li>
+          <li>All recon modules, unlimited domains</li>
+          <li>A direct line to the builders, so your feedback steers the roadmap</li>
+        </ul>
+      </div>
+      <div class="plan reveal" data-d="2">
+        <h3>WHAT WE ASK</h3>
+        <div class="plan-for">Skin in the game, not money</div>
+        <ul>
+          <li>A real attack surface you're authorized to monitor</li>
+          <li>Honest feedback on findings, noise, and workflow</li>
+          <li>Patience with rough edges, because it's a PoC and it moves fast</li>
+        </ul>
+      </div>
+    </div>
+    <form class="ea-form reveal" id="request" action="https://formspree.io/f/xrewdavv" method="POST">
+      <h3>Request early access</h3>
+      <p class="form-sub">Tell us who you are and we'll be in touch about joining the PoC.</p>
+      <div class="form-grid">
+        <label>First name
+          <input type="text" name="First name" required autocomplete="given-name" placeholder="Alex">
+        </label>
+        <label>Last name
+          <input type="text" name="Last name" required autocomplete="family-name" placeholder="Morgan">
+        </label>
+        <label class="span2">Contact email
+          <input type="email" name="email" required autocomplete="email" placeholder="alex@yourco.com">
+        </label>
+        <label>Business name
+          <input type="text" name="Business name" required autocomplete="organization" placeholder="YourCo">
+        </label>
+        <label>Size of business
+          <select name="Business size" required>
+            <option value="" selected disabled>Select a size</option>
+            <option>Just me</option>
+            <option>2–10 people</option>
+            <option>11–50 people</option>
+            <option>51–200 people</option>
+            <option>201–1000 people</option>
+            <option>1000+ people</option>
+          </select>
+        </label>
+      </div>
+      <input type="hidden" name="_subject" value="SurfaceWatch early access request">
+      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn btn-blood">Request early access</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section id="cta">
+  <div class="wrap">
+    <img class="fin-divider reveal" src="assets/logo.png" alt="" width="480" height="480" loading="lazy" decoding="async">
+    <h2 class="reveal" data-d="1">The surface is never as calm as it looks.</h2>
+    <p class="reveal" data-d="2">Join the PoC and find the gaps before something with teeth does. Watching for the gaps, so you don't have to.</p>
+    <div class="hero-cta reveal" data-d="3" style="animation:none;opacity:1;margin-top:0">
+      <a href="#request" class="btn btn-blood">Request early access</a>
+      <a href="#product" class="btn btn-ghost">Explore the platform</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a class="nav-brand" href="#hero">
+    <img src="assets/logo.png" alt="SurfaceWatch logo" loading="lazy" decoding="async">
+    <span>SURFACE<span class="brand-watch">WATCH</span></span>
+  </a>
+  <div>Watching for the gaps · © 2026 SurfaceWatch</div>
+</footer>
+
+<script>
+/* ============================================================
+   THE LAKE — glassy water, random ripples, a fin that circles
+   ============================================================ */
+(function () {
+  const canvas = document.getElementById('lake');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1, horizon = 0;
+  let stars = [];
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    horizon = H * 0.42;
+    stars = [];
+    for (let i = 0; i < 90; i++) {
+      stars.push({ x: Math.random() * W, y: Math.random() * horizon * 0.9,
+        r: Math.random() * 1.1 + 0.2, tw: Math.random() * Math.PI * 2, sp: 0.4 + Math.random() * 1.2 });
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* ---- ripples ---- */
+  const ripples = [];
+  function spawnRipple(x, y, maxR, strength) {
+    ripples.push({ x, y, r: 2, maxR: maxR || (30 + Math.random() * 90), a: strength || (0.22 + Math.random() * 0.2) });
+  }
+  function depthScale(y) { // 0 at horizon → 1 at bottom
+    return Math.max(0, Math.min(1, (y - horizon) / (H - horizon)));
+  }
+
+  /* ---- the fin ---- */
+  const fin = {
+    active: false, x: 0, y: 0, dir: 1, speed: 0, t: 0, dur: 0,
+    nextAt: performance.now() + 3500 + Math.random() * 3000
+  };
+  function launchFin(now) {
+    fin.active = true;
+    fin.dir = Math.random() < 0.5 ? -1 : 1;
+    const band = horizon + (H - horizon) * (0.18 + Math.random() * 0.5);
+    fin.y = band;
+    fin.x = fin.dir === 1 ? -80 : W + 80;
+    fin.speed = (W / (9 + Math.random() * 5)) * fin.dir; // px per second
+    fin.t = 0;
+    fin.dur = (W + 160) / Math.abs(fin.speed);
+    fin.lastWake = 0;
+    fin.startAt = now;
+  }
+  function drawFin(now, dt) {
+    if (!fin.active) {
+      if (now >= fin.nextAt) launchFin(now);
+      return;
+    }
+    fin.t += dt;
+    fin.x += fin.speed * dt;
+    const done = fin.dir === 1 ? fin.x > W + 90 : fin.x < -90;
+    if (done) {
+      fin.active = false;
+      fin.nextAt = now + 6000 + Math.random() * 9000;
+      return;
+    }
+    // emerge in first 12%, submerge in last 12% of the crossing
+    const prog = fin.t / fin.dur;
+    let emerge = 1;
+    if (prog < 0.12) emerge = prog / 0.12;
+    else if (prog > 0.88) emerge = (1 - prog) / 0.12;
+    emerge = Math.max(0, Math.min(1, emerge));
+    emerge = emerge * emerge * (3 - 2 * emerge); // smoothstep
+
+    const d = depthScale(fin.y);
+    const s = 0.45 + d * 1.15;               // perspective scale
+    const bob = Math.sin(fin.t * 2.2) * 2.5 * s;
+    const finH = 34 * s, finW = 46 * s;
+    const yBase = fin.y + bob;
+
+    // wake ripples trailing the fin
+    fin.lastWake += dt;
+    if (fin.lastWake > 0.22 && emerge > 0.4) {
+      fin.lastWake = 0;
+      spawnRipple(fin.x - fin.dir * finW * 0.4, fin.y + 2, 26 * s + Math.random() * 24, 0.16);
+    }
+
+    ctx.save();
+    ctx.translate(fin.x, yBase);
+    // tip sweeps backward, away from the direction of travel
+    ctx.scale(-fin.dir, 1);
+
+    // hide the part still below the waterline
+    ctx.beginPath();
+    ctx.rect(-finW * 2, -finH * 1.6, finW * 4, finH * 1.6);
+    ctx.clip();
+    ctx.translate(0, (1 - emerge) * finH * 1.1);
+
+    // fin silhouette
+    const g = ctx.createLinearGradient(0, -finH, 0, 0);
+    g.addColorStop(0, '#111111');
+    g.addColorStop(1, '#060606');
+    ctx.beginPath();
+    ctx.moveTo(-finW * 0.52, 0);
+    ctx.bezierCurveTo(-finW * 0.28, -finH * 0.42, -finW * 0.05, -finH * 0.88, finW * 0.16, -finH);
+    ctx.bezierCurveTo(finW * 0.14, -finH * 0.55, finW * 0.28, -finH * 0.18, finW * 0.5, 0);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+    // blood-red rim light on the trailing edge
+    ctx.beginPath();
+    ctx.moveTo(-finW * 0.5, -1);
+    ctx.bezierCurveTo(-finW * 0.27, -finH * 0.42, -finW * 0.05, -finH * 0.86, finW * 0.15, -finH * 0.98);
+    ctx.strokeStyle = 'rgba(252,55,12,' + (0.35 * emerge) + ')';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+
+    // reflection
+    ctx.save();
+    ctx.translate(fin.x, yBase + 3);
+    ctx.scale(-fin.dir, -0.5);
+    ctx.globalAlpha = 0.14 * emerge;
+    ctx.beginPath();
+    ctx.moveTo(-finW * 0.52, 0);
+    ctx.bezierCurveTo(-finW * 0.28, -finH * 0.42, -finW * 0.05, -finH * 0.88, finW * 0.16, -finH);
+    ctx.bezierCurveTo(finW * 0.14, -finH * 0.55, finW * 0.28, -finH * 0.18, finW * 0.5, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.restore();
+
+    // waterline slice where the fin cuts the surface
+    ctx.save();
+    ctx.globalAlpha = 0.5 * emerge;
+    ctx.strokeStyle = 'rgba(160,150,145,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(fin.x - finW * 0.7 * fin.dir, yBase + 1);
+    ctx.lineTo(fin.x + finW * 0.7 * fin.dir, yBase + 1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---- the tentacle ---- */
+  const tent = { active: false, nextAt: performance.now() + 8000 + Math.random() * 6000 };
+  function smooth(v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }
+  // keep the stationary creatures from surfacing on top of each other
+  function creatureGap() { return Math.min(320, Math.max(160, W * 0.22)); }
+  function farFrom(x, y, ox, oy) { return Math.hypot(x - ox, y - oy) >= creatureGap(); }
+  function launchTent(now) {
+    for (let i = 0; i < 14; i++) {
+      const x = W * (0.12 + Math.random() * 0.76);
+      const y = horizon + (H - horizon) * (0.25 + Math.random() * 0.55);
+      if (croc.active) {
+        const crocEnd = croc.x + croc.drift * Math.max(0, croc.dur - croc.t);
+        if (!farFrom(x, y, croc.x, croc.y) || !farFrom(x, y, crocEnd, croc.y)) continue;
+      }
+      tent.active = true;
+      tent.t = 0;
+      tent.dur = 5 + Math.random() * 3;
+      tent.x = x;
+      tent.y = y;
+      tent.dir = Math.random() < 0.5 ? -1 : 1;
+      tent.len = 62 + Math.random() * 48;
+      tent.phase = Math.random() * Math.PI * 2;
+      tent.lastRipple = 0;
+      return;
+    }
+    tent.nextAt = now + 2500 + Math.random() * 2500;
+  }
+  function tentSpine(now, L, baseW) {
+    // polyline spine curling toward the tip, swaying slowly
+    const segs = 16;
+    const sway = Math.sin(now / 1000 * 1.3 + tent.phase) * 0.5;
+    const curl = tent.dir * (2.0 + sway);
+    const pts = [{ x: 0, y: 0, w: baseW }];
+    let ang = -Math.PI / 2, px = 0, py = 0;
+    for (let i = 1; i <= segs; i++) {
+      const u = i / segs;
+      ang += curl * u * (2 / segs);
+      px += Math.cos(ang) * (L / segs);
+      py += Math.sin(ang) * (L / segs);
+      pts.push({ x: px, y: py, w: baseW * (1 - u * 0.93) });
+    }
+    return pts;
+  }
+  function spineNormal(pts, i) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1;
+    return { x: -dy / m, y: dx / m };
+  }
+  function traceTentPath(pts) {
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], n = spineNormal(pts, i);
+      const x = p.x + n.x * p.w / 2, y = p.y + n.y * p.w / 2;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i], n = spineNormal(pts, i);
+      ctx.lineTo(p.x - n.x * p.w / 2, p.y - n.y * p.w / 2);
+    }
+    ctx.closePath();
+  }
+  function drawTent(now, dt) {
+    if (!tent.active) {
+      if (now >= tent.nextAt) launchTent(now);
+      if (!tent.active) return;
+    }
+    tent.t += dt;
+    const prog = tent.t / tent.dur;
+    if (prog >= 1) {
+      tent.active = false;
+      tent.nextAt = now + 10000 + Math.random() * 14000;
+      return;
+    }
+    // rise, hold and sway, sink
+    let emerge;
+    if (prog < 0.22) emerge = smooth(prog / 0.22);
+    else if (prog > 0.78) emerge = smooth((1 - prog) / 0.22);
+    else emerge = 1;
+
+    const d = depthScale(tent.y);
+    const s = 0.45 + d * 1.15;
+    const L = tent.len * s;
+    const pts = tentSpine(now, L, 13 * s);
+
+    tent.lastRipple += dt;
+    if (tent.lastRipple > 0.45 && emerge > 0.2) {
+      tent.lastRipple = 0;
+      spawnRipple(tent.x + (Math.random() - 0.5) * 14 * s, tent.y + 2, 26 * s + Math.random() * 18, 0.18);
+    }
+
+    ctx.save();
+    ctx.translate(tent.x, tent.y);
+    // hide the part still below the waterline
+    ctx.beginPath();
+    ctx.rect(-L * 2, -L * 2.2, L * 4, L * 2.2);
+    ctx.clip();
+    ctx.translate(0, (1 - emerge) * L * 1.15);
+    const g = ctx.createLinearGradient(0, -L, 0, 0);
+    g.addColorStop(0, '#111111');
+    g.addColorStop(1, '#060606');
+    traceTentPath(pts);
+    ctx.fillStyle = g;
+    ctx.fill();
+    // red rim light along the outer edge of the curl
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], n = spineNormal(pts, i);
+      const x = p.x - n.x * p.w / 2 * tent.dir, y = p.y - n.y * p.w / 2 * tent.dir;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(252,55,12,' + (0.3 * emerge) + ')';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    // faint suckers along the inner curve
+    ctx.fillStyle = 'rgba(252,55,12,' + (0.16 * emerge) + ')';
+    for (let i = 4; i < pts.length - 1; i += 2) {
+      const p = pts[i], n = spineNormal(pts, i);
+      ctx.beginPath();
+      ctx.arc(p.x + n.x * p.w * 0.28 * tent.dir, p.y + n.y * p.w * 0.28 * tent.dir, Math.max(0.8, p.w * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // reflection
+    ctx.save();
+    ctx.translate(tent.x, tent.y + 3);
+    ctx.scale(1, -0.45);
+    ctx.globalAlpha = 0.12 * emerge;
+    traceTentPath(pts);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---- the crocodile ---- */
+  const croc = { active: false, nextAt: performance.now() + 13000 + Math.random() * 9000 };
+  function launchCroc(now) {
+    for (let i = 0; i < 14; i++) {
+      const y = horizon + (H - horizon) * (0.28 + Math.random() * 0.52);
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const x = W * (0.15 + Math.random() * 0.7);
+      const dur = 7 + Math.random() * 4;
+      const drift = (5 + Math.random() * 8) * dir;
+      // clear of the tentacle along the whole drift path, not just the entry point
+      if (tent.active && (!farFrom(x, y, tent.x, tent.y) || !farFrom(x + drift * dur, y, tent.x, tent.y))) continue;
+      croc.active = true;
+      croc.t = 0;
+      croc.dur = dur;
+      croc.y = y;
+      croc.dir = dir;
+      croc.x = x;
+      croc.drift = drift;
+      croc.lastRipple = 0;
+      return;
+    }
+    croc.nextAt = now + 2500 + Math.random() * 2500;
+  }
+  function traceCrocPath(s) {
+    // top of a croc head at the surface: eye bump, long snout, nostril tip
+    ctx.beginPath();
+    ctx.moveTo(-48 * s, 0);
+    ctx.quadraticCurveTo(-46 * s, -7 * s, -38 * s, -8.5 * s);
+    ctx.quadraticCurveTo(-33 * s, -14 * s, -27 * s, -13.5 * s);
+    ctx.quadraticCurveTo(-22 * s, -13 * s, -19 * s, -7.5 * s);
+    ctx.lineTo(-4 * s, -6.5 * s);
+    ctx.quadraticCurveTo(14 * s, -5.5 * s, 26 * s, -5 * s);
+    ctx.quadraticCurveTo(33 * s, -8.5 * s, 38 * s, -7.5 * s);
+    ctx.quadraticCurveTo(44 * s, -6 * s, 47 * s, 0);
+    ctx.closePath();
+  }
+  function drawCroc(now, dt) {
+    if (!croc.active) {
+      if (now >= croc.nextAt) launchCroc(now);
+      if (!croc.active) return;
+    }
+    croc.t += dt;
+    croc.x += croc.drift * dt;
+    const prog = croc.t / croc.dur;
+    if (prog >= 1 || croc.x < -80 || croc.x > W + 80) {
+      croc.active = false;
+      croc.nextAt = now + 14000 + Math.random() * 16000;
+      return;
+    }
+    let emerge;
+    if (prog < 0.18) emerge = smooth(prog / 0.18);
+    else if (prog > 0.82) emerge = smooth((1 - prog) / 0.18);
+    else emerge = 1;
+
+    const d = depthScale(croc.y);
+    const s = 0.45 + d * 1.15;
+    const bob = Math.sin(croc.t * 1.4) * 1.5 * s;
+    const yBase = croc.y + bob;
+    const headH = 16 * s;
+
+    croc.lastRipple += dt;
+    if (croc.lastRipple > 0.7 && emerge > 0.3) {
+      croc.lastRipple = 0;
+      spawnRipple(croc.x + (Math.random() - 0.5) * 70 * s, croc.y + 2, 34 * s + Math.random() * 20, 0.15);
+    }
+
+    ctx.save();
+    ctx.translate(croc.x, yBase);
+    ctx.scale(croc.dir, 1);
+    // hide the part still below the waterline
+    ctx.beginPath();
+    ctx.rect(-60 * s, -headH * 1.6, 120 * s, headH * 1.6);
+    ctx.clip();
+    ctx.translate(0, (1 - emerge) * headH * 1.2);
+    const g = ctx.createLinearGradient(0, -headH, 0, 0);
+    g.addColorStop(0, '#121212');
+    g.addColorStop(1, '#060606');
+    traceCrocPath(s);
+    ctx.fillStyle = g;
+    ctx.fill();
+    // moonlit ridge line
+    ctx.beginPath();
+    ctx.moveTo(-38 * s, -8.5 * s);
+    ctx.quadraticCurveTo(-33 * s, -14 * s, -27 * s, -13.5 * s);
+    ctx.quadraticCurveTo(-22 * s, -13 * s, -19 * s, -7.5 * s);
+    ctx.lineTo(-4 * s, -6.5 * s);
+    ctx.quadraticCurveTo(14 * s, -5.5 * s, 26 * s, -5 * s);
+    ctx.strokeStyle = 'rgba(252,55,12,' + (0.28 * emerge) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // glowing eye
+    ctx.fillStyle = 'rgba(252,55,12,' + (0.25 * emerge) + ')';
+    ctx.beginPath();
+    ctx.arc(-26 * s, -9.5 * s, 3.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,90,50,' + (0.9 * emerge) + ')';
+    ctx.beginPath();
+    ctx.arc(-26 * s, -9.5 * s, 1.4 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // reflection
+    ctx.save();
+    ctx.translate(croc.x, yBase + 3);
+    ctx.scale(croc.dir, -0.5);
+    ctx.globalAlpha = 0.12 * emerge;
+    traceCrocPath(s);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.restore();
+
+    // waterline slice where the head cuts the surface
+    ctx.save();
+    ctx.globalAlpha = 0.4 * emerge;
+    ctx.strokeStyle = 'rgba(160,150,145,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(croc.x - 56 * s, yBase + 1);
+    ctx.lineTo(croc.x + 56 * s, yBase + 1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---- the jaws: three quick clicks on one spot of water ---- */
+  const jaws = { active: false };
+  function launchJaws(x, y) {
+    jaws.active = true;
+    jaws.x = x;
+    jaws.y = Math.max(y, horizon + (H - horizon) * 0.12);
+    jaws.t = 0; jaws.dur = 2.8;
+    jaws.snapped = false;
+    jaws.lastRipple = 0;
+    jaws.s = (0.5 + depthScale(jaws.y) * 1.2) * 1.5;
+    jaws.drops = [];
+    for (let i = 0; i < 16; i++) {
+      jaws.drops.push({
+        x: x + (Math.random() - 0.5) * 46 * jaws.s, y: jaws.y,
+        vx: (Math.random() - 0.5) * 90 * jaws.s,
+        vy: -(60 + Math.random() * 130) * jaws.s,
+        r: 0.8 + Math.random() * 1.4
+      });
+    }
+    for (let i = 0; i < 4; i++) spawnRipple(x + (Math.random() - 0.5) * 50 * jaws.s, jaws.y + 2, 50 * jaws.s + Math.random() * 50, 0.3);
+  }
+  function drawJawHalf(rot, L, w, emerge, part) {
+    // one half of the mouth, hinged at the origin, teeth on the +x edge
+    ctx.save();
+    ctx.rotate(rot);
+    if (part !== 'teeth') {
+      const g = ctx.createLinearGradient(0, -L, 0, 0);
+      g.addColorStop(0, '#141414');
+      g.addColorStop(1, '#060606');
+      ctx.beginPath();
+      ctx.moveTo(-w, 0);
+      ctx.bezierCurveTo(-w * 1.08, -L * 0.5, -w * 0.55, -L * 0.85, 0, -L);
+      ctx.bezierCurveTo(w * 0.18, -L * 0.6, w * 0.34, -L * 0.28, w * 0.46, 0);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      // blood-red rim light on the outer edge
+      ctx.beginPath();
+      ctx.moveTo(-w, 0);
+      ctx.bezierCurveTo(-w * 1.08, -L * 0.5, -w * 0.55, -L * 0.85, 0, -L);
+      ctx.strokeStyle = 'rgba(252,55,12,' + (0.4 * emerge) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    if (part !== 'body') {
+      // pale teeth along the inner edge, shrinking toward the tip
+      ctx.fillStyle = 'rgba(228,222,216,' + (0.9 * emerge) + ')';
+      const teeth = 6;
+      for (let i = 0; i < teeth; i++) {
+        const u = (i + 0.4) / teeth;
+        const bx = w * 0.42 * (1 - u) + w * 0.04;
+        const by = -L * (0.08 + u * 0.86);
+        const tl = w * 0.6 * (1 - u * 0.5);
+        const th = (L / teeth) * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - th);
+        ctx.lineTo(bx + tl, by + th * 0.1);
+        ctx.lineTo(bx, by + th);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function traceJawsBoth(ang, L, w, emerge) {
+    // both bodies first, then both tooth rows, so neither jaw hides the other's teeth
+    for (const part of ['body', 'teeth']) {
+      drawJawHalf(-ang, L, w, emerge, part);
+      ctx.save();
+      ctx.scale(-1, 1);
+      drawJawHalf(-ang, L, w, emerge, part);
+      ctx.restore();
+    }
+  }
+  function drawJaws(now, dt) {
+    if (!jaws.active) return;
+    jaws.t += dt;
+    const prog = jaws.t / jaws.dur;
+    if (prog >= 1) {
+      jaws.active = false;
+      spawnRipple(jaws.x, jaws.y + 2, 90 * jaws.s, 0.35);
+      return;
+    }
+    const s = jaws.s;
+    const L = 74 * s, w = 17 * s;
+
+    // burst up, hang, sink back
+    let emerge;
+    if (prog < 0.16) emerge = smooth(prog / 0.16);
+    else if (prog > 0.74) emerge = smooth((1 - prog) / 0.26);
+    else emerge = 1;
+
+    // mouth gape: flies open, hangs, snaps shut
+    let gape;
+    if (prog < 0.42) gape = smooth(Math.min(1, prog / 0.18));
+    else if (prog < 0.5) gape = 1 - smooth((prog - 0.42) / 0.08);
+    else gape = 0;
+    if (!jaws.snapped && prog >= 0.5) {
+      jaws.snapped = true;
+      for (let i = 0; i < 3; i++) spawnRipple(jaws.x + (Math.random() - 0.5) * 40 * s, jaws.y + 2, 40 * s + Math.random() * 40, 0.3);
+    }
+
+    const shake = jaws.snapped ? 0 : Math.sin(jaws.t * 26) * 1.2 * s * emerge;
+    const yBase = jaws.y + 1;
+    const ang = 0.16 + gape * 0.42;
+
+    jaws.lastRipple += dt;
+    if (jaws.lastRipple > 0.3 && emerge > 0.2) {
+      jaws.lastRipple = 0;
+      spawnRipple(jaws.x + (Math.random() - 0.5) * 46 * s, jaws.y + 2, 30 * s + Math.random() * 26, 0.2);
+    }
+
+    ctx.save();
+    ctx.translate(jaws.x + shake, yBase);
+    // hide the part still below the waterline
+    ctx.beginPath();
+    ctx.rect(-L * 2, -L * 2.4, L * 4, L * 2.4);
+    ctx.clip();
+    ctx.translate(0, (1 - emerge) * L * 1.25);
+    // dark gullet between the open halves
+    if (gape > 0.05) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.sin(-ang) * L * 0.8, -Math.cos(-ang) * L * 0.8);
+      ctx.lineTo(Math.sin(ang) * L * 0.8, -Math.cos(ang) * L * 0.8);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(30,8,4,' + (0.85 * emerge) + ')';
+      ctx.fill();
+    }
+    traceJawsBoth(ang, L, w, emerge);
+    ctx.restore();
+
+    // reflection
+    ctx.save();
+    ctx.translate(jaws.x + shake, yBase + 3);
+    ctx.scale(1, -0.5);
+    ctx.globalAlpha = 0.12 * emerge;
+    traceJawsBoth(ang, L, w, emerge);
+    ctx.restore();
+
+    // splash droplets thrown up by the burst
+    for (let i = jaws.drops.length - 1; i >= 0; i--) {
+      const p = jaws.drops[i];
+      p.vy += 320 * s * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y > jaws.y + 4) {
+        jaws.drops.splice(i, 1);
+        if (Math.random() < 0.5) spawnRipple(p.x, jaws.y + 2, 14 * s + Math.random() * 10, 0.15);
+        continue;
+      }
+      ctx.fillStyle = 'rgba(205,195,188,0.7)';
+      ctx.fillRect(p.x, p.y, p.r, p.r);
+    }
+
+    // waterline slice where the head breaks the surface
+    ctx.save();
+    ctx.globalAlpha = 0.5 * emerge;
+    ctx.strokeStyle = 'rgba(160,150,145,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(jaws.x - w * 3, yBase + 1);
+    ctx.lineTo(jaws.x + w * 3, yBase + 1);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---- render ---- */
+  let last = performance.now();
+  let rippleTimer = 0;
+  let running = true;
+
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+
+    /* sky */
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#0D0D0D');
+    sky.addColorStop(0.75, '#121010');
+    sky.addColorStop(1, '#1a1210');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, horizon + 1);
+
+    /* stars */
+    for (const st of stars) {
+      const a = 0.25 + 0.45 * Math.abs(Math.sin(now / 1000 * st.sp + st.tw));
+      ctx.fillStyle = 'rgba(230,225,220,' + a * (st.y / horizon < 0.85 ? 1 : 0.4) + ')';
+      ctx.fillRect(st.x, st.y, st.r, st.r);
+    }
+
+    /* blood moon low over the horizon */
+    const mx = W * 0.72, my = horizon * 0.55, mr = Math.min(W, H) * 0.055;
+    const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 5);
+    halo.addColorStop(0, 'rgba(224,48,10,0.30)');
+    halo.addColorStop(1, 'rgba(224,48,10,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    const moon = ctx.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.2, mx, my, mr);
+    moon.addColorStop(0, '#f2b09a');
+    moon.addColorStop(0.7, '#c65a35');
+    moon.addColorStop(1, '#8a2e12');
+    ctx.fillStyle = moon;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* water */
+    const water = ctx.createLinearGradient(0, horizon, 0, H);
+    water.addColorStop(0, '#241511');
+    water.addColorStop(0.12, '#191110');
+    water.addColorStop(0.5, '#121010');
+    water.addColorStop(1, '#0D0D0D');
+    ctx.fillStyle = water;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    /* horizon line */
+    ctx.fillStyle = 'rgba(252,55,12,0.22)';
+    ctx.fillRect(0, horizon, W, 1);
+
+    /* moon reflection — broken shimmering column */
+    ctx.save();
+    for (let i = 0; i < 26; i++) {
+      const fy = horizon + 6 + i * ((H - horizon) / 28);
+      const d = depthScale(fy);
+      const wob = Math.sin(now / 900 + i * 1.7) * (4 + d * 16);
+      const len = (mr * 0.7 + d * mr * 2.4) * (0.55 + 0.45 * Math.abs(Math.sin(now / 700 + i * 2.3)));
+      ctx.fillStyle = 'rgba(224,60,20,' + (0.10 * (1 - d * 0.55)) + ')';
+      ctx.fillRect(mx - len / 2 + wob, fy, len, 1.4 + d * 1.6);
+    }
+    ctx.restore();
+
+    /* faint drifting surface streaks */
+    ctx.save();
+    for (let i = 0; i < 7; i++) {
+      const fy = horizon + ((H - horizon) * (i + 0.5)) / 7;
+      const d = depthScale(fy);
+      const drift = ((now / (60 - i * 5)) % (W + 400)) - 200;
+      ctx.fillStyle = 'rgba(180,170,165,' + 0.022 * (0.4 + d) + ')';
+      ctx.fillRect(drift - 150, fy, 300 + d * 260, 1);
+      ctx.fillRect(W - drift - 100, fy + 14 * d, 200 + d * 180, 1);
+    }
+    ctx.restore();
+
+    /* ripples */
+    rippleTimer -= dt;
+    if (rippleTimer <= 0) {
+      rippleTimer = 0.7 + Math.random() * 1.8;
+      const ry = horizon + (H - horizon) * (0.08 + Math.random() * 0.85);
+      spawnRipple(Math.random() * W, ry);
+    }
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const d = depthScale(rp.y);
+      rp.r += dt * (14 + d * 30);
+      const life = rp.r / rp.maxR;
+      if (life >= 1) { ripples.splice(i, 1); continue; }
+      const alpha = rp.a * (1 - life);
+      const squash = 0.10 + d * 0.22;
+      for (let ring = 0; ring < 2; ring++) {
+        const rr = rp.r - ring * 7 * (0.5 + d);
+        if (rr <= 0) continue;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rr, rr * squash, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(190,175,168,' + (alpha / (ring + 1)) + ')';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    /* the creatures */
+    drawFin(now, dt);
+    drawTent(now, dt);
+    drawCroc(now, dt);
+    drawJaws(now, dt);
+
+    /* vignette */
+    const vg = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.85);
+    vg.addColorStop(0, 'rgba(13,13,13,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    requestAnimationFrame(frame);
+  }
+
+  if (reduceMotion) {
+    // single static frame, no animation loop
+    running = true;
+    frame(performance.now());
+    running = false;
+  } else {
+    requestAnimationFrame(frame);
+    // pause when hero is off-screen
+    new IntersectionObserver((entries) => {
+      const vis = entries[0].isIntersecting;
+      if (vis && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+      else if (!vis) running = false;
+    }).observe(canvas);
+    // click the water → ripple; three quick clicks on one spot → jaws
+    let clicks = [];
+    document.getElementById('hero').addEventListener('pointerdown', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (y <= horizon) return;
+      spawnRipple(x, y, 120, 0.4);
+      const t = performance.now();
+      clicks = clicks.filter((c) => t - c.t <= 1100 && Math.hypot(x - c.x, y - c.y) <= 100);
+      clicks.push({ x, y, t });
+      if (clicks.length >= 3 && !jaws.active) {
+        clicks = [];
+        launchJaws(x, y);
+      }
+    });
+  }
+})();
+
+/* ============================================================
+   SEARCHLIGHT — beam angle driven by scroll through #hunt
+   ============================================================ */
+(function () {
+  const hunt = document.getElementById('hunt');
+  const beam = document.getElementById('beam');
+  const core = document.getElementById('beamCore');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) hunt.classList.add('lit');
+  }, { threshold: 0.15 }).observe(hunt);
+
+  if (reduceMotion) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const r = hunt.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // progress: 0 when section top hits bottom of viewport → 1 when bottom leaves top
+    const p = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+    const ang = -55 + p * 110;
+    const sway = Math.sin(p * Math.PI * 3) * 6;
+    beam.style.transform = 'rotate(' + (ang + sway) + 'deg)';
+    core.style.transform = 'rotate(' + (ang + sway) + 'deg)';
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
+
+/* ============================================================
+   Reveal-on-scroll + nav state + card glow tracking
+   ============================================================ */
+(function () {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  document.querySelectorAll('.feat').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+})();
+</script>
+</body>
+</html>
